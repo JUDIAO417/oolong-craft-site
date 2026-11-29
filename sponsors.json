@@ -2,6 +2,13 @@
   "target": 500,
   "list": [
     {
+      "name": "蜜桃四季春",
+      "msg": "Chromium_Mc",
+      "amount": 10,
+      "time": "2026-11-29 16:18",
+      "tier": 3
+    },
+    {
       "name": "张某",
       "msg": "zxcvbnm",
       "amount": 10,

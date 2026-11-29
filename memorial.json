@@ -133,5 +133,15 @@
     "title": "落樱亭",
     "desc": "悬在云上的一座小亭，樱花从亭心往上长。",
     "img": "assets/memorial-sakura-pavilion.jpg"
+  },
+  {
+    "title": "樱花伞",
+    "desc": "一个人，几个日夜，肝出来的奇迹！！",
+    "imgs": [
+      "assets/memorial-sakura-umbrella-a.jpg",
+      "assets/memorial-sakura-umbrella-b.jpg",
+      "assets/memorial-sakura-umbrella-c.jpg"
+    ],
+    "img": "assets/memorial-sakura-umbrella-a.jpg"
   }
 ]
