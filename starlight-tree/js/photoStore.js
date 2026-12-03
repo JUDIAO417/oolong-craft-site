@@ -79,12 +79,16 @@ export async function loadFolderPhotos() {
     if (!res.ok) return [];
     const arr = await res.json();
     if (!Array.isArray(arr)) return [];
-    return arr.map((filename, idx) => ({
-      id: `folder-${filename}`,
-      title: `回忆 #${idx + 1}`,
-      url: `./photos/${encodeURIComponent(filename)}`,
-      source: 'folder',
-    }));
+    return arr.map((item, idx) => {
+      const file = typeof item === 'string' ? item : (item.file || item.filename || '');
+      const title = typeof item === 'string' ? `回忆 #${idx + 1}` : (item.title || `回忆 #${idx + 1}`);
+      return {
+        id: `folder-${file}`,
+        title,
+        url: `./photos/${encodeURIComponent(file)}`,
+        source: 'folder',
+      };
+    });
   } catch {
     return [];
   }
@@ -96,6 +100,6 @@ export async function loadAllPhotos() {
   return all.map((item, idx) => ({
     ...item,
     index: idx,
-    title: item.source === 'folder' ? `回忆 #${idx + 1}` : item.title,
+    title: item.title || `回忆 #${idx + 1}`,
   }));
 }

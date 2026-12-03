@@ -2,7 +2,7 @@
 import { createStarlightScene } from './scene.js';
 import { createGestureController } from './gestures.js';
 import { loadPhotoNotes, savePhotoNote, loadWishes, saveWish } from './config.js';
-import { loadAllPhotos, saveUploadedFiles, clearUploadedPhotos } from './photoStore.js';
+import { loadAllPhotos } from './photoStore.js';
 
 const $ = (id) => document.getElementById(id);
 const container = $('canvas-container');
@@ -26,26 +26,9 @@ const app = createStarlightScene(container, (idx) => openPolaroid(idx));
 async function syncPhotos(silent = true) {
   const list = await loadAllPhotos();
   app.rebuildPhotos(list);
-  const hasUploads = list.some((p) => p.source === 'upload');
-  $('clearPhotosBtn').hidden = !hasUploads;
   if (!silent) showToast(`已挂上 ${list.length} 张回忆照片 ✦`);
 }
 syncPhotos(true);
-
-$('photoFileInput').addEventListener('change', async (e) => {
-  const added = await saveUploadedFiles(e.target.files);
-  e.target.value = '';
-  if (!added.length) return;
-  await syncPhotos(true);
-  showToast(`已添加 ${added.length} 张照片并保存在本机浏览器 ✦`);
-});
-
-$('clearPhotosBtn').addEventListener('click', async () => {
-  if (photoOpen) closePolaroid();
-  await clearUploadedPhotos();
-  await syncPhotos(true);
-  showToast('已清空网页导入的照片');
-});
 
 // 1. 鼠标/触控拖拽旋转与滚轮缩放
 let dragging = false, moved = false, lastX = 0, lastY = 0;
@@ -174,7 +157,7 @@ function setFlyOrigin(idx) {
 function openPolaroid(idx) {
   if (!app.photos.length) {
     setDockOpen(true);
-    showToast('树上还没有照片，点右侧「＋ 添加回忆照片」马上挂上去 ✦');
+    showToast('树上还没有照片，稍后再来看看 ✦');
     return;
   }
   clearTimeout(photoAnimTimer);
@@ -236,7 +219,7 @@ function closePolaroid() {
 function nextSequentialPhoto() {
   if (!app.photos.length) {
     setDockOpen(true);
-    showToast('树上还没有照片，点右侧「＋ 添加回忆照片」就能挂满圣诞树 ✦');
+    showToast('树上还没有照片，稍后再来看看 ✦');
     return;
   }
   const next = currentPhotoIdx < 0 ? 0 : (currentPhotoIdx + 1) % app.photos.length;

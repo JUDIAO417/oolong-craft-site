@@ -145,12 +145,12 @@
     "img": "assets/memorial-sakura-umbrella-a.jpg"
   },
   {
-    "title": "星钻圣诞树",
-    "desc": "星海碎钻织成的圣诞树，可挂回忆照片、切换钻色主题，支持手势与音乐律动。",
+    "title": "照片树",
+    "desc": "留下的痕迹像银河中的星星一样永恒",
     "imgs": [
-      "assets/memorial-starlight-tree.jpg"
+      "assets/memorial-photo-tree.jpg"
     ],
-    "img": "assets/memorial-starlight-tree.jpg",
+    "img": "assets/memorial-photo-tree.jpg",
     "link": "starlight-tree/index.html"
   }
 ]
