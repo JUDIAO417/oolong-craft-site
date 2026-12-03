@@ -366,6 +366,7 @@ h2.sec-title{
 .gal figcaption{padding:1.1rem 1.2rem 1.25rem}
 .gal h3{font-family:var(--serif);font-weight:700;font-size:1.06rem;margin-bottom:.3rem}
 .gal p{color:var(--muted);font-size:.88rem}
+.gal-go{margin-top:1rem;padding:.6rem 1.15rem;font-size:.88rem}
 .gal .thumb{position:relative;overflow:hidden;cursor:zoom-in}
 .gal .thumb img{aspect-ratio:4/3;object-fit:cover;width:100%;transition:transform .6s ease}
 .gal .thumb:hover img{transform:scale(1.06)}
@@ -3439,7 +3440,8 @@ html.perf-lite .cs-shoot i,html.perf-lite .cs-stars.b{display:none!important}
         html+='<div class="dots">'+urls.map(function(_,i){ return '<i'+(i===0?' class="on"':'')+'></i>'; }).join("")+'</div>';
         html+='<span class="cnt">1/'+n+'</span>';
       }
-      html+='</div><figcaption><h3>'+escHtml(m.title)+'</h3><p>'+escHtml(m.desc)+'</p></figcaption></figure>';
+      var goLink = m.link ? '<a class="btn btn-primary gal-go" href="'+escAttr(m.link)+'" target="_blank" rel="noopener">进入体验 ↗</a>' : '';
+      html+='</div><figcaption><h3>'+escHtml(m.title)+'</h3><p>'+escHtml(m.desc)+'</p>'+goLink+'</figcaption></figure>';
     });
     if(!items.length){
       html='<div class="gal rv" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:2.5rem 1rem;border:1px dashed var(--glass-line-strong);border-radius:2px">纪念馆正在装修，第一件展品在路上。</div>';
