@@ -143,14 +143,5 @@
       "assets/memorial-sakura-umbrella-c.jpg"
     ],
     "img": "assets/memorial-sakura-umbrella-a.jpg"
-  },
-  {
-    "title": "照片树",
-    "desc": "留下的痕迹像银河中的星星一样永恒",
-    "imgs": [
-      "assets/memorial-photo-tree.jpg"
-    ],
-    "img": "assets/memorial-photo-tree.jpg",
-    "link": "starlight-tree/index.html"
   }
 ]

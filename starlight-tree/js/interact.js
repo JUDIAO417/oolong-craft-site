@@ -1,7 +1,7 @@
 // 星钻圣诞树 · 交互控制、照片 360° 旋飞出入、钻石银河雨、音乐律动与精准手势对接
 import { createStarlightScene } from './scene.js';
 import { createGestureController } from './gestures.js';
-import { loadPhotoNotes, savePhotoNote, loadWishes, saveWish } from './config.js';
+import { loadWishes, saveWish } from './config.js';
 import { loadAllPhotos } from './photoStore.js';
 
 const $ = (id) => document.getElementById(id);
@@ -116,23 +116,11 @@ function toggleUi() {
 // 3. 无反光拍立得双面浮层：正转 360° 飞到眼前 / 反转 360° 挂回树梢 / 顺切不卡死
 const photoModal = $('photoModal');
 const polaroidStage = $('polaroidStage');
-const polaroidCard = $('polaroidCard');
 const polaroidImg = $('polaroidImg');
 const polaroidBgImg = $('polaroidBgImg');
-const noteInput = $('photoNoteInput');
-
-function refreshNotePreview(id) {
-  const notes = loadPhotoNotes();
-  const txt = (notes[id] || '').trim();
-  const hintEl = document.querySelector('.polaroid-hint');
-  if (hintEl) {
-    hintEl.textContent = txt ? `✎ 「${txt.slice(0, 14)}${txt.length > 14 ? '…' : ''}」` : '轻点照片翻面写手记';
-  }
-}
 
 function fillPolaroidContent(idx) {
   const item = app.photos[idx];
-  polaroidCard.classList.remove('flipped');
   polaroidImg.onerror = () => {
     polaroidImg.onerror = null;
     polaroidImg.src = item.fallbackUrl;
@@ -141,11 +129,6 @@ function fillPolaroidContent(idx) {
   polaroidImg.src = item.url;
   if (polaroidBgImg) polaroidBgImg.src = item.url;
   $('polaroidTitle').textContent = `✦ ${item.title}`;
-  $('polaroidBackTitle').textContent = `✦ ${item.title} 手记`;
-  const notes = loadPhotoNotes();
-  noteInput.value = notes[item.id] || '';
-  $('noteSavedTip').textContent = notes[item.id] ? '已从本机读取 ✓' : '写完自动保存在本机';
-  refreshNotePreview(item.id);
 }
 
 function setFlyOrigin(idx) {
@@ -202,7 +185,6 @@ function closePolaroid() {
   if (!photoOpen) return;
   clearTimeout(photoAnimTimer);
   photoOpen = false;
-  polaroidCard.classList.remove('flipped');
   // 实时追踪此刻树上对应星片的最新屏幕位置，反方向 360° 精准挂回原位
   setFlyOrigin(currentPhotoIdx);
   polaroidStage.classList.remove('entering', 'switching');
@@ -228,37 +210,15 @@ function nextSequentialPhoto() {
 
 $('randomPhotoBtn').addEventListener('click', nextSequentialPhoto);
 $('quickPhotoBtn').addEventListener('click', nextSequentialPhoto);
-function flipToBack() {
-  polaroidCard.classList.add('flipped');
-  setTimeout(() => noteInput.focus(), 380);
-}
-function flipToFront() {
-  polaroidCard.classList.remove('flipped');
-  noteInput.blur();
-}
 
 $('prevPhotoBtn').addEventListener('click', () => openPolaroid(currentPhotoIdx - 1));
 $('nextPhotoBtn').addEventListener('click', () => openPolaroid(currentPhotoIdx + 1));
-$('flipPhotoBtn').addEventListener('click', () => {
-  if (polaroidCard.classList.contains('flipped')) flipToFront();
-  else flipToBack();
-});
 $('fitPhotoBtn').addEventListener('click', () => {
   const isContain = $('polaroidWindow').classList.toggle('fit-contain');
   $('fitPhotoBtn').textContent = isContain ? '⤢ 满框铺满' : '⤢ 完整图';
 });
-$('flipBackBtn').addEventListener('click', (e) => { e.stopPropagation(); flipToFront(); });
-$('polaroidWindow').addEventListener('click', flipToBack);
 $('closePhotoBtn').addEventListener('click', closePolaroid);
 photoModal.addEventListener('click', (e) => { if (e.target === photoModal) closePolaroid(); });
-
-noteInput.addEventListener('input', () => {
-  if (currentPhotoIdx < 0) return;
-  const item = app.photos[currentPhotoIdx];
-  savePhotoNote(item.id, noteInput.value);
-  $('noteSavedTip').textContent = '已自动保存 ✓';
-  refreshNotePreview(item.id);
-});
 
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
@@ -480,7 +440,7 @@ createGestureController({
   onToast: showToast,
   handlers: {
     isPhotoOpen: () => photoOpen,
-    isTypingPaused: () => polaroidCard.classList.contains('flipped') || !wishModal.hidden,
+    isTypingPaused: () => !wishModal.hidden,
     onPalmSteer: (delta) => { app.ctrl.targetRotY += delta; },
     onPinchPhoto: nextSequentialPhoto,
     onClosePhoto: closePolaroid,

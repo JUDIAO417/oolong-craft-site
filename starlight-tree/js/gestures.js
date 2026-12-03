@@ -57,7 +57,7 @@ export function createGestureController({ video, camBox, gestureBtn, gestureTag,
     if (video.readyState >= 2 && handLandmarker) {
       const now = performance.now();
 
-      // 正在写手记/写心愿或焦点在输入框时：手势自动静默守护，彻底不打扰敲键盘！
+      // 正在写心愿或焦点在输入框时：手势自动静默守护，彻底不打扰敲键盘！
       const paused = handlers.isTypingPaused?.() ||
         document.activeElement?.tagName === 'TEXTAREA' ||
         document.activeElement?.tagName === 'INPUT';
@@ -73,7 +73,7 @@ export function createGestureController({ video, camBox, gestureBtn, gestureTag,
         return;
       } else if (wasPaused) {
         wasPaused = false;
-        lastActionAt = now + 450; // 翻回照片后留 1.2 秒舒缓缓冲，不误触
+        lastActionAt = now + 450; // 切换照片后留 1.2 秒舒缓缓冲，不误触
         lastRainAt = now + 450;
         pinchArmed = false;
         gestureTag.textContent = '✊聚树 · 🖐散开 · 👌换图 · ☝️左雨右花';

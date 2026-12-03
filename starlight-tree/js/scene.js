@@ -114,8 +114,36 @@ export function createStarlightScene(container, onPhotoClick) {
   root.add(photoGroup);
   let photoMeshes = [];
   let photos = [];
-  const loader = new THREE.TextureLoader();
-  const realFrameTex = loader.load('./assets/diamond-frame.png', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  // 原生 Image 预解码后再交给 WebGL，避免真机上纹理位图尚未就绪就上传成空白块
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (img.decode) { img.decode().then(() => resolve(img)).catch(() => resolve(img)); }
+        else resolve(img);
+      };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+  function makeTexture(img) {
+    const tex = new THREE.Texture(img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.anisotropy = Math.min(4, maxAniso);
+    tex.needsUpdate = true;
+    return tex;
+  }
+  const realFrameTex = new THREE.Texture();
+  realFrameTex.colorSpace = THREE.SRGBColorSpace;
+  realFrameTex.wrapS = realFrameTex.wrapT = THREE.ClampToEdgeWrapping;
+  loadImage('./assets/diamond-frame.png').then((img) => {
+    realFrameTex.image = img;
+    realFrameTex.needsUpdate = true;
+  }).catch(() => {});
   let photosVisible = true;
   let hiddenPhotoIdx = -1;
 
@@ -159,32 +187,31 @@ export function createStarlightScene(container, onPhotoClick) {
       const rimMesh = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), rimMat);
       rimMesh.position.z = 0.014;
 
-      const picMat = new THREE.MeshBasicMaterial({ color: 0xdddddd });
+      const picMat = new THREE.MeshBasicMaterial({ color: 0x0a1428 });
       const picMesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), picMat);
       picMesh.position.set(0, -fh * 0.058, 0.004);
       picMesh.userData = { photoIndex: idx, item };
       rimMesh.userData = { photoIndex: idx, item };
       cardGroup.add(picMesh, rimMesh);
 
-      const applyTex = (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        const img = tex.image;
-        if (img?.width && img?.height) {
-          const imgAsp = img.width / img.height;
-          if (imgAsp > boxAsp) {
-            tex.repeat.set(boxAsp / imgAsp, 1);
-            tex.offset.set((1 - boxAsp / imgAsp) / 2, 0);
-          } else {
-            tex.repeat.set(1, imgAsp / boxAsp);
-            tex.offset.set(0, (1 - imgAsp / boxAsp) / 2);
-          }
+      const applyImage = (img) => {
+        if (!img?.width || !img?.height) return;
+        const tex = makeTexture(img);
+        const imgAsp = img.width / img.height;
+        if (imgAsp > boxAsp) {
+          tex.repeat.set(boxAsp / imgAsp, 1);
+          tex.offset.set((1 - boxAsp / imgAsp) / 2, 0);
+        } else {
+          tex.repeat.set(1, imgAsp / boxAsp);
+          tex.offset.set(0, (1 - imgAsp / boxAsp) / 2);
         }
-        picMat.color.setRGB(0.92, 0.92, 0.92);
+        picMat.color.setRGB(0.96, 0.96, 0.96);
         picMat.map = tex;
         picMat.needsUpdate = true;
       };
-      loader.load(item.url, applyTex, undefined, () => {
-        if (item.fallbackUrl) loader.load(item.fallbackUrl, applyTex);
+      const tryLoad = (src) => loadImage(src).then(applyImage);
+      tryLoad(item.url).catch(() => {
+        if (item.fallbackUrl) tryLoad(item.fallbackUrl).catch(() => {});
       });
 
       const nebAng = idx * 2.39996, nebR = 6.8 + (idx % 3) * 2.0;
