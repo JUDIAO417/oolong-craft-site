@@ -2,6 +2,14 @@
   "target": 500,
   "list": [
     {
+      "name": "乌叶MC",
+      "msg": "AzureMind",
+      "amount": 100,
+      "time": "2026-12-04 08:35",
+      "tier": 6,
+      "rainbow": true
+    },
+    {
       "name": "蜜桃四季春",
       "msg": "Chromium_Mc",
       "amount": 10,
